@@ -59,6 +59,15 @@ Press `w` to open it in your browser. That's the easiest way to test.
 
 To use a real phone with Expo Go, your phone can't reach `localhost` on your computer. Change `EXPO_PUBLIC_API_URL` in `frontend/.env` to your computer's local IP, like `http://192.168.1.25:8080`, make sure both are on the same Wi-Fi, and restart Expo. For the Android emulator, use `http://10.0.2.2:8080`.
 
+## Running the tests
+
+```bash
+cd backend
+./gradlew test
+```
+
+The tests use their own in-memory database and fake Google settings, so they don't need MySQL, your `.env` file, or the backend to be running, and they never touch your real data. They check sign up and log in, that every request needs a valid token, that users can only see and change their own pantry, that shared foods can't be changed or deleted, that deleting an account removes its pantry, and Google login (without contacting Google). If a test fails, the report is in `backend/build/reports/tests/test/index.html`.
+
 ## API overview
 
 Only sign up, log in and `/hello` are public. Every other request needs the token from log in, sent as a header: `Authorization: Bearer <token>`. Tokens last 7 days. The app does this for you in `authFetch` (`frontend/constants/api.js`).
