@@ -46,7 +46,7 @@ public class UserAuthController {
     }
 
     // Log in: check the password, then hand back a signed token.
-    // Response: { "token": "...", "userId": 7, "username": "silvia" }
+    // Response: { "token": "...", "userId": 7, "username": "silvia", "name": "Silvia" }
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> user) {
         String username = user.get("username");
@@ -59,7 +59,8 @@ public class UserAuthController {
             return ResponseEntity.ok(Map.of(
                     "token", tokenService.createToken(found),
                     "userId", found.getUserId(),
-                    "username", found.getUsername()));
+                    "username", found.getUsername(),
+                    "name", UserService.displayName(found)));
         }
         // Same message whether the username or the password was wrong, so nobody
         // can use this to find out which usernames exist

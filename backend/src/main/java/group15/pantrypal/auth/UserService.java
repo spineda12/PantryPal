@@ -120,6 +120,13 @@ public class UserService {
         return userAuthRepository.findById(userId);
     }
 
+    // The name to show in the app: the person's name, or their username
+    // for older accounts that don't have one
+    public static String displayName(UserAuth user) {
+        String name = user.getName();
+        return (name == null || name.isBlank()) ? user.getUsername() : name.trim();
+    }
+
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public static class ValidationException extends RuntimeException {
         public ValidationException(String message) {

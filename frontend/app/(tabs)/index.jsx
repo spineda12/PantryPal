@@ -74,7 +74,24 @@ const Index = () => {
           router.push("/logIn");
           return;
         }
-        setUsername((await AsyncStorage.getItem("username")) || "");
+        // Show the person's name (saved at login). Logins from before names
+        // were saved only have the username, so ask the backend once.
+        const savedName = await AsyncStorage.getItem("name");
+        if (savedName) {
+          setUsername(savedName);
+        } else {
+          setUsername((await AsyncStorage.getItem("username")) || "");
+          authFetch(`${API_URL}/api/auth/me`)
+            .then((res) => (res.ok ? res.json() : null))
+            .then(async (me) => {
+              const name = me?.name || me?.username;
+              if (name) {
+                await AsyncStorage.setItem("name", name);
+                setUsername(name);
+              }
+            })
+            .catch(() => {}); // keep showing the username
+        }
         loadItems();
       } catch (error) {
         console.error("Error checking auth:", error);
