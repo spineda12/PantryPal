@@ -9,7 +9,7 @@ import {
     Dimensions,
     Platform,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useFonts } from 'expo-font';
 
 
@@ -22,7 +22,11 @@ const LogIn = () => {
         'Montaga': require('../assets/fonts/Montaga-Regular.ttf'),
     });
 
-    const [errorMessage, setErrorMessage] = useState('');
+    // The backend sends people back here with ?error=google if Google sign-in fails
+    const { error } = useLocalSearchParams();
+    const [errorMessage, setErrorMessage] = useState(
+        error === 'google' ? "Google sign-in didn't work. Please try again." : ''
+    );
     const isWeb = Platform.OS === 'web';
 
     const handleSignUp = () => {

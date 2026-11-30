@@ -1,20 +1,13 @@
 package group15.pantrypal.auth;
 
-import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,9 +20,6 @@ public class UserAuthController {
 
     private final UserService userService;
     private final TokenService tokenService;
-
-    @Value("${app.frontend-url}")
-    private String frontendUrl;
 
     public UserAuthController(UserService userService, TokenService tokenService) {
         this.userService = userService;
@@ -117,32 +107,5 @@ public class UserAuthController {
     public ResponseEntity<String> deleteAccount(@AuthenticationPrincipal Jwt jwt) {
         userService.findById(TokenService.userIdFrom(jwt)).ifPresent(userService::deleteUser);
         return ResponseEntity.ok("Account deleted successfully.");
-    }
-
-    // ---------- Google/GitHub login (off for now, see AppConfig) ----------
-
-    // After Google/GitHub login, send the app a token, just like a normal login
-    @GetMapping("/oauth2-success")
-    public ResponseEntity<String> oauth2Success(HttpServletResponse response) throws IOException {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (principal instanceof OAuth2User oauthUser) {
-            String email = oauthUser.getAttribute("email");
-            String name = oauthUser.getAttribute("name");
-
-            UserAuth userAuth = userService.createOrUpdateOAuth2User(email, name);
-            String token = tokenService.createToken(userAuth);
-            response.sendRedirect(frontendUrl + "/oauthCallback"
-                    + "?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8)
-                    + "&userId=" + userAuth.getUserId()
-                    + "&username=" + URLEncoder.encode(userAuth.getUsername(), StandardCharsets.UTF_8));
-            return null;
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not authenticated via OAuth2.");
-    }
-
-    @GetMapping("/oauth2-failure")
-    public ResponseEntity<String> oauth2Failure() {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("OAuth2 login failed. Please try again.");
     }
 }
