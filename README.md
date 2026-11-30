@@ -85,19 +85,19 @@ Only sign up, log in and `/hello` are public. Every other request needs the toke
 - Switched from Java 23 to Java 21 (the long-term support version).
 - Removed Heroku files, leftover Supabase code, and the old Google login that used the class OAuth app.
 
-## Turning Google login back on (optional)
+## Google login
+
+The login and sign-up pages have a "Google" button (web only for now). The backend needs your own Google OAuth client to start:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project, set up the OAuth consent screen, and create an OAuth client ID of type "Web application".
 2. Add `http://localhost:8080/login/oauth2/code/google` as an authorized redirect URI.
-3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables for the backend.
-4. Uncomment the Google lines in `backend/src/main/resources/application.properties` and the `.oauth2Login(...)` block in `backend/src/main/java/group15/pantrypal/config/AppConfig.java`.
-5. Set `GOOGLE_LOGIN_ENABLED = true` in `frontend/constants/api.js`.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables before starting the backend (in your terminal or IDE run configuration, never in a file). The backend won't start without them.
 
-This currently works on the web version only.
+How it works: the button opens `/oauth2/authorization/google`. After you sign in, `Oauth2LoginSuccessHandler` finds or creates your account by email, creates the same login token as a normal login, and sends you to the app's `/oauthCallback` page, which saves it. New Google users get their email as their username and sign in with Google only.
+
+To turn the button off, set `GOOGLE_LOGIN_ENABLED = false` in `frontend/constants/api.js`.
 
 ## Ideas for what's next
 
-- **Security:** every endpoint is public, so anyone can read or change anyone's pantry by changing the id in the URL. A good next step is real authentication (sessions or JWT) and checking that a user only touches their own items.
-- Delete items from the pantry (the API supports it; the app has no button yet).
 - Use `unit` and `expirationDate` in the app, and warn about food that's about to expire.
 - Deploy: the backend has a Dockerfile, so it can run on hosts like Render, Railway or Fly.io, with a hosted MySQL/MariaDB database.
