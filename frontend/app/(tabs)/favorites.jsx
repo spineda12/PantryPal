@@ -15,6 +15,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import ItemImage from "../../components/ItemImage";
 import PopupCard, { popupImageStyle } from "../../components/PopupCard";
+import EmptyState from "../../components/EmptyState";
 const { width } = Dimensions.get("window");
 const isMobile = width < 600;
 
@@ -31,6 +32,8 @@ const Favorites = () => {
   const [favoriteItems, setFavoriteItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [searchText, setSearchText] = useState("");
+  // false until the first load finishes, so the empty message doesn't flash
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [userId, setUserId] = useState("");
 
   const openModal = (item) => {
@@ -99,9 +102,13 @@ const Favorites = () => {
 
     // Execute functions
     const loadFavorites = async () => {
-        const userId = await fetchUserId();
-        const favorites = await fetchFavoriteItems(userId);
-        await fetchFavoriteDetails(favorites);
+        try {
+            const userId = await fetchUserId();
+            const favorites = await fetchFavoriteItems(userId);
+            await fetchFavoriteDetails(favorites);
+        } finally {
+            setHasLoaded(true);
+        }
     };
 
     loadFavorites();
@@ -236,75 +243,91 @@ const Favorites = () => {
 
         {/* Main Content Area */}
         <View style={styles.mainContentContainer}>
-          {/* Categories */}
-          <View style={styles.categoriesContainer}>
-            {categories.map((category) => (
-              <TouchableOpacity
-                key={category}
-                style={[
-                  styles.categoryButton,
-                  selectedCategory === category && styles.selectedCategory,
-                ]}
-                onPress={() => handleCategoryFilter(category)}
-              >
-                <Text style={styles.categoryText}>{category}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {/* Categories (hidden when there are none) */}
+          {categories.length > 0 && (
+            <View style={styles.categoriesContainer}>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category}
+                  style={[
+                    styles.categoryButton,
+                    selectedCategory === category && styles.selectedCategory,
+                  ]}
+                  onPress={() => handleCategoryFilter(category)}
+                >
+                  <Text style={styles.categoryText}>{category}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           {/* Scrollable Content */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={true}
-            contentContainerStyle={styles.scrollContainer}
-          >
-            <View style={styles.gridContainer}>
-              <View style={styles.gridRow}>
-                {filteredItems
-                  .slice(0, Math.ceil(filteredItems.length / 2))
-                  .map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={styles.imageBackground}
-                      onPress={() => openModal(item)}
-                    >
-                      <ItemImage uri={item?.src} name={item?.title} />
+          {filteredItems.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              <View style={styles.gridContainer}>
+                <View style={styles.gridRow}>
+                  {filteredItems
+                    .slice(0, Math.ceil(filteredItems.length / 2))
+                    .map((item, index) => (
                       <TouchableOpacity
-                        style={styles.favoriteIconContainer}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleFavoriteToggle(item.id);
-                        }}
+                        key={index}
+                        style={styles.imageBackground}
+                        onPress={() => openModal(item)}
                       >
-                        <Ionicons name="heart" size={24} color="#ff6b6b" />
+                        <ItemImage uri={item?.src} name={item?.title} />
+                        <TouchableOpacity
+                          style={styles.favoriteIconContainer}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleFavoriteToggle(item.id);
+                          }}
+                        >
+                          <Ionicons name="heart" size={24} color="#ff6b6b" />
+                        </TouchableOpacity>
                       </TouchableOpacity>
-                    </TouchableOpacity>
-                  ))}
-              </View>
-              <View style={styles.gridRow}>
-                {filteredItems
-                  .slice(Math.ceil(filteredItems.length / 2))
-                  .map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={styles.imageBackground}
-                      onPress={() => openModal(item)}
-                    >
-                      <ItemImage uri={item?.src} name={item?.title} />
+                    ))}
+                </View>
+                <View style={styles.gridRow}>
+                  {filteredItems
+                    .slice(Math.ceil(filteredItems.length / 2))
+                    .map((item, index) => (
                       <TouchableOpacity
-                        style={styles.favoriteIconContainer}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleFavoriteToggle(item.id);
-                        }}
+                        key={index}
+                        style={styles.imageBackground}
+                        onPress={() => openModal(item)}
                       >
-                        <Ionicons name="heart" size={24} color="#ff6b6b" />
+                        <ItemImage uri={item?.src} name={item?.title} />
+                        <TouchableOpacity
+                          style={styles.favoriteIconContainer}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleFavoriteToggle(item.id);
+                          }}
+                        >
+                          <Ionicons name="heart" size={24} color="#ff6b6b" />
+                        </TouchableOpacity>
                       </TouchableOpacity>
-                    </TouchableOpacity>
-                  ))}
+                    ))}
+                </View>
               </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
+          ) : !hasLoaded ? null : favoriteItems.length === 0 ? (
+            <EmptyState
+              icon="heart-outline"
+              title="No favorites yet"
+              message="Tap the heart on any item to save it here."
+            />
+          ) : (
+            <EmptyState
+              icon="search-outline"
+              title="No items match"
+              message="Try a different search or category."
+            />
+          )}
         </View>
       </View>
 

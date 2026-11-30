@@ -20,6 +20,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { usePantry } from "../../hooks/usePantry";
 import ItemImage from "../../components/ItemImage";
 import PopupCard, { popupImageStyle } from "../../components/PopupCard";
+import EmptyState from "../../components/EmptyState";
 
 const { width } = Dimensions.get("window");
 const isMobile = width < 600;
@@ -350,47 +351,43 @@ const Index = () => {
     );
   }
 
-  const renderGrid = (startIndex) => {
-    if (!filteredItems?.length) {
-      return (
-        <View style={styles.gridContainer}>
-          <Text style={styles.itemTitle}>No items found</Text>
-        </View>
-      );
-    }
+  // One item card (picture, name and favorite heart)
+  const renderCard = (item) => (
+    <TouchableOpacity
+      key={item.id}
+      style={styles.imageBackground}
+      onPress={() => {
+        setSelectedItem(item);
+        setIsItemModalVisible(true);
+      }}
+    >
+      <ItemImage uri={item.itemUrl} name={item.itemName} />
+      <TouchableOpacity
+        style={[
+          styles.favoriteIconContainer,
+          item.isFavorite && styles.favoriteIconContainerActive,
+        ]}
+        onPress={(e) => {
+          e.stopPropagation();
+          handleFavoriteToggle(item.id);
+        }}
+      >
+        <Ionicons
+          name={item.isFavorite ? "heart" : "heart-outline"}
+          size={24}
+          color={item.isFavorite ? "#ff6b6b" : "#685858"}
+        />
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
 
+  // All items in two rows that scroll sideways (same layout as Restock and Favorites)
+  const renderGrid = () => {
+    const half = Math.ceil(filteredItems.length / 2);
     return (
       <View style={styles.gridContainer}>
-        <View style={styles.gridRow}>
-          {filteredItems.slice(startIndex, startIndex + 3).map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={styles.imageBackground}
-              onPress={() => {
-                setSelectedItem(item);
-                setIsItemModalVisible(true);
-              }}
-            >
-              <ItemImage uri={item.itemUrl} name={item.itemName} />
-              <TouchableOpacity
-                style={[
-                  styles.favoriteIconContainer,
-                  item.isFavorite && styles.favoriteIconContainerActive,
-                ]}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  handleFavoriteToggle(item.id);
-                }}
-              >
-                <Ionicons
-                  name={item.isFavorite ? "heart" : "heart-outline"}
-                  size={24}
-                  color={item.isFavorite ? "#ff6b6b" : "#685858"}
-                />
-              </TouchableOpacity>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <View style={styles.gridRow}>{filteredItems.slice(0, half).map(renderCard)}</View>
+        <View style={styles.gridRow}>{filteredItems.slice(half).map(renderCard)}</View>
       </View>
     );
   };
@@ -494,13 +491,26 @@ const Index = () => {
               ))}
             </View>
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={true}
-              contentContainerStyle={styles.scrollContainer}
-            >
-              {renderGrid(0)}
-            </ScrollView>
+            {filteredItems.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={true}
+                contentContainerStyle={styles.scrollContainer}
+              >
+                {renderGrid()}
+              </ScrollView>
+            ) : pantryItems.length === 0 ? (
+              <EmptyState
+                title="Your pantry is empty"
+                message="Tap + to add your first item."
+              />
+            ) : (
+              <EmptyState
+                icon="search-outline"
+                title="No items match"
+                message="Try a different search or category."
+              />
+            )}
           </View>
         </View>
 
