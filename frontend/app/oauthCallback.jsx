@@ -6,13 +6,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { saveLogin } from "../constants/api";
 
 export default function OAuthCallback() {
-  const { token, userId, username } = useLocalSearchParams();
+  const { token, userId, username, name } = useLocalSearchParams();
   const router = useRouter();
 
   useEffect(() => {
     const finish = async () => {
       if (token && userId) {
-        await saveLogin({ token, userId, username });
+        await saveLogin({ token, userId, username, name });
         router.replace("/(tabs)");
       } else {
         router.replace("/logIn");

@@ -59,6 +59,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         response.sendRedirect(frontendUrl + "/oauthCallback"
                 + "?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8)
                 + "&userId=" + user.getUserId()
-                + "&username=" + URLEncoder.encode(user.getUsername(), StandardCharsets.UTF_8));
+                + "&username=" + URLEncoder.encode(user.getUsername(), StandardCharsets.UTF_8)
+                + "&name=" + URLEncoder.encode(UserService.displayName(user), StandardCharsets.UTF_8));
     }
 }

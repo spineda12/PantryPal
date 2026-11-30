@@ -12,15 +12,17 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080
 export const GOOGLE_LOGIN_ENABLED = true;
 
 // Saves what /api/auth/login (or Google login) sends back.
-export const saveLogin = async ({ token, userId, username }) => {
+export const saveLogin = async ({ token, userId, username, name }) => {
   await AsyncStorage.setItem("token", String(token));
   await AsyncStorage.setItem("userId", String(userId));
   await AsyncStorage.setItem("username", String(username ?? ""));
+  // The name shown in the app header (falls back to the username)
+  await AsyncStorage.setItem("name", String(name || username || ""));
 };
 
 // Forgets the logged-in user on this device.
 export const clearLogin = async () => {
-  await AsyncStorage.multiRemove(["token", "userId", "username"]);
+  await AsyncStorage.multiRemove(["token", "userId", "username", "name"]);
 };
 
 // Use this instead of fetch() for every backend call except sign up and log in.
