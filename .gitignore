@@ -1,0 +1,6 @@
+# Editor settings (personal, not part of the project)
+.vscode/
+.idea/
+
+# macOS folder files
+.DS_Store

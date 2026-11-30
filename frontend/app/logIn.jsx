@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     },
     orText: {
         fontFamily: 'Montaga',
-        color: '#231911',
+        color: '#BCABAB',
         textAlign: 'center',
         fontSize: 14,
         marginBottom: 20,

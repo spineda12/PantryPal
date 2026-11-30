@@ -15,6 +15,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import ItemImage from "../../components/ItemImage";
 import PopupCard, { popupImageStyle } from "../../components/PopupCard";
+import EmptyState from "../../components/EmptyState";
 
 const { width } = Dimensions.get("window");
 const isMobile = width < 600;
@@ -31,6 +32,8 @@ const Restock = () => {
   const [filteredItems, setFilteredItems] = useState([]);
 
   const [searchText, setSearchText] = useState("");
+  // false until the first load finishes, so the empty message doesn't flash
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [userId, setUserId] = useState(null);
 
   const openModal = (item) => {
@@ -98,9 +101,13 @@ const Restock = () => {
     };
 
     const loadItems = async () => {
-      const userId = await fetchUserId();
-      const lowItems = await fetchLowItems(userId);
-      await fetchLowItemDetails(lowItems);
+      try {
+        const userId = await fetchUserId();
+        const lowItems = await fetchLowItems(userId);
+        await fetchLowItemDetails(lowItems);
+      } finally {
+        setHasLoaded(true);
+      }
     };
 
     loadItems();
@@ -303,89 +310,105 @@ const Restock = () => {
 
         {/* Main Content Area */}
         <View style={styles.mainContentContainer}>
-          {/* Categories */}
-          <View style={styles.categoriesContainer}>
-            {categories.map((category) => (
-              <TouchableOpacity
-                key={category}
-                style={[
-                  styles.categoryButton,
-                  selectedCategory === category && styles.selectedCategory,
-                ]}
-                onPress={() => handleCategoryFilter(category)}
-              >
-                <Text style={styles.categoryText}>{category}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {/* Categories (hidden when there are none) */}
+          {categories.length > 0 && (
+            <View style={styles.categoriesContainer}>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category}
+                  style={[
+                    styles.categoryButton,
+                    selectedCategory === category && styles.selectedCategory,
+                  ]}
+                  onPress={() => handleCategoryFilter(category)}
+                >
+                  <Text style={styles.categoryText}>{category}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           {/* Scrollable Content */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={true}
-            contentContainerStyle={styles.scrollContainer}
-          >
-            <View style={styles.gridContainer}>
-              <View style={styles.gridRow}>
-                {filteredItems
-                  .slice(0, Math.ceil(filteredItems.length / 2))
-                  .map((item) => (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={styles.imageBackground}
-                      onPress={() => openModal(item)}
-                    >
-                      <ItemImage uri={item?.src} name={`${item?.title ?? ""} × ${item?.quantity}`} />
+          {filteredItems.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              <View style={styles.gridContainer}>
+                <View style={styles.gridRow}>
+                  {filteredItems
+                    .slice(0, Math.ceil(filteredItems.length / 2))
+                    .map((item) => (
                       <TouchableOpacity
-                        style={[
-                          styles.favoriteIconContainer,
-                          item.isFavorite && styles.favoriteIconContainerActive,
-                        ]}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleFavoriteToggle(item.id);
-                        }}
+                        key={item.id}
+                        style={styles.imageBackground}
+                        onPress={() => openModal(item)}
                       >
-                        <Ionicons
-                          name={item.isFavorite ? "heart" : "heart-outline"}
-                          size={24}
-                          color={item.isFavorite ? "#ff6b6b" : "#685858"}
-                        />
+                        <ItemImage uri={item?.src} name={`${item?.title ?? ""} × ${item?.quantity}`} />
+                        <TouchableOpacity
+                          style={[
+                            styles.favoriteIconContainer,
+                            item.isFavorite && styles.favoriteIconContainerActive,
+                          ]}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleFavoriteToggle(item.id);
+                          }}
+                        >
+                          <Ionicons
+                            name={item.isFavorite ? "heart" : "heart-outline"}
+                            size={24}
+                            color={item.isFavorite ? "#ff6b6b" : "#685858"}
+                          />
+                        </TouchableOpacity>
                       </TouchableOpacity>
-                    </TouchableOpacity>
-                  ))}
-              </View>
-              <View style={styles.gridRow}>
-                {filteredItems
-                  .slice(Math.ceil(filteredItems.length / 2))
-                  .map((item) => (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={styles.imageBackground}
-                      onPress={() => openModal(item)}
-                    >
-                      <ItemImage uri={item?.src} name={`${item?.title ?? ""} × ${item?.quantity}`} />
+                    ))}
+                </View>
+                <View style={styles.gridRow}>
+                  {filteredItems
+                    .slice(Math.ceil(filteredItems.length / 2))
+                    .map((item) => (
                       <TouchableOpacity
-                        style={[
-                          styles.favoriteIconContainer,
-                          item.isFavorite && styles.favoriteIconContainerActive,
-                        ]}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleFavoriteToggle(item.id);
-                        }}
+                        key={item.id}
+                        style={styles.imageBackground}
+                        onPress={() => openModal(item)}
                       >
-                        <Ionicons
-                          name={item.isFavorite ? "heart" : "heart-outline"}
-                          size={24}
-                          color={item.isFavorite ? "#ff6b6b" : "#685858"}
-                        />
+                        <ItemImage uri={item?.src} name={`${item?.title ?? ""} × ${item?.quantity}`} />
+                        <TouchableOpacity
+                          style={[
+                            styles.favoriteIconContainer,
+                            item.isFavorite && styles.favoriteIconContainerActive,
+                          ]}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleFavoriteToggle(item.id);
+                          }}
+                        >
+                          <Ionicons
+                            name={item.isFavorite ? "heart" : "heart-outline"}
+                            size={24}
+                            color={item.isFavorite ? "#ff6b6b" : "#685858"}
+                          />
+                        </TouchableOpacity>
                       </TouchableOpacity>
-                    </TouchableOpacity>
-                  ))}
+                    ))}
+                </View>
               </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
+          ) : !hasLoaded ? null : lowItems.length === 0 ? (
+            <EmptyState
+              icon="checkmark-circle-outline"
+              title="Nothing's running low"
+              message="Items with 4 or fewer left show up here."
+            />
+          ) : (
+            <EmptyState
+              icon="search-outline"
+              title="No items match"
+              message="Try a different search or category."
+            />
+          )}
         </View>
       </View>
 

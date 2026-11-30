@@ -18,6 +18,7 @@ import { Link } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { findRecipes } from "../../utils/recipeMatching";
+import EmptyState from "../../components/EmptyState";
 
 const { width } = Dimensions.get("window");
 const isMobile = width < 600;
@@ -228,11 +229,6 @@ const Recipe = () => {
             </Text>
           </TouchableOpacity>
         </View>
-        {!loading && recipesData.length === 0 ? (
-          <Text style={styles.subtitle}>
-            add items to your pantry to see recipes
-          </Text>
-        ) : null}
         {!loading && showingClosest ? (
           <Text style={styles.subtitle}>
             nothing uses only what you have yet, so here are the closest matches
@@ -249,6 +245,21 @@ const Recipe = () => {
                 renderItem={renderItem}
                 keyExtractor={(item) => item.idMeal}
                 contentContainerStyle={styles.recipeList}
+                ListEmptyComponent={
+                  recipesData.length === 0 ? (
+                    <EmptyState
+                      icon="restaurant-outline"
+                      title="No recipe ideas yet"
+                      message="Add items to your pantry and recipes that use them will show up here."
+                    />
+                  ) : (
+                    <EmptyState
+                      icon="search-outline"
+                      title="No recipes match"
+                      message="Try a different search."
+                    />
+                  )
+                }
               />
             </>
           )}
