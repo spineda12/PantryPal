@@ -8,11 +8,11 @@ import {
   FlatList,
   Image,
   TouchableOpacity,
-  SafeAreaView,
   TextInput,
   Modal,
   ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { Link } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";

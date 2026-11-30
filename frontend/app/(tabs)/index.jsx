@@ -474,44 +474,44 @@ const Index = () => {
               </TouchableOpacity>
             )}
           </View>
+        </View>
 
-          <View style={styles.mainContentContainer}>
-            <View style={styles.categoriesContainer}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.categoryButton,
-                    selectedCategory === category && styles.selectedCategory,
-                  ]}
-                  onPress={() => handleCategoryFilter(category)}
-                >
-                  <Text style={styles.categoryText}>{category}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {filteredItems.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={true}
-                contentContainerStyle={styles.scrollContainer}
+        <View style={styles.mainContentContainer}>
+          <View style={styles.categoriesContainer}>
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category}
+                style={[
+                  styles.categoryButton,
+                  selectedCategory === category && styles.selectedCategory,
+                ]}
+                onPress={() => handleCategoryFilter(category)}
               >
-                {renderGrid()}
-              </ScrollView>
-            ) : pantryItems.length === 0 ? (
-              <EmptyState
-                title="Your pantry is empty"
-                message="Tap + to add your first item."
-              />
-            ) : (
-              <EmptyState
-                icon="search-outline"
-                title="No items match"
-                message="Try a different search or category."
-              />
-            )}
+                <Text style={styles.categoryText}>{category}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
+
+          {filteredItems.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              {renderGrid()}
+            </ScrollView>
+          ) : pantryItems.length === 0 ? (
+            <EmptyState
+              title="Your pantry is empty"
+              message="Tap + to add your first item."
+            />
+          ) : (
+            <EmptyState
+              icon="search-outline"
+              title="No items match"
+              message="Try a different search or category."
+            />
+          )}
         </View>
 
         {/* Item Detail popup */}

@@ -2,14 +2,19 @@ import * as React from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Dimensions } from "react-native";
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 const isMobile = width < 600;
 
 const tabs = () => {
+  // Space taken by the phone's status bar / notch (0 in a browser)
+  const insets = useSafeAreaInsets();
   return (
       <Tabs
         screenOptions={{
+            // Start every screen below the status bar, on the app's brown
+            sceneStyle: { paddingTop: insets.top, backgroundColor: '#524242' },
             tabBarActiveTintColor: '#ffffff',
             tabBarStyle: {
                 backgroundColor: '#373030',
