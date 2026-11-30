@@ -16,8 +16,13 @@ export const saveLogin = async ({ token, userId, username, name }) => {
   await AsyncStorage.setItem("token", String(token));
   await AsyncStorage.setItem("userId", String(userId));
   await AsyncStorage.setItem("username", String(username ?? ""));
-  // The name shown in the app header (falls back to the username)
-  await AsyncStorage.setItem("name", String(name || username || ""));
+  // The name shown in the app header. If the login didn't include one,
+  // Home asks the backend for it (and shows the username meanwhile).
+  if (name) {
+    await AsyncStorage.setItem("name", String(name));
+  } else {
+    await AsyncStorage.removeItem("name");
+  }
 };
 
 // Forgets the logged-in user on this device.
