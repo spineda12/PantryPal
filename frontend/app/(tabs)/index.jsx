@@ -283,6 +283,13 @@ const Index = () => {
       setAddFormError("Please enter a name and pick a category");
       return;
     }
+    // The image link is optional, but if one is typed it must be a web address
+    // (otherwise, e.g. a quantity typed in the wrong box would break the picture)
+    const imageUrl = newItemData.item_url.trim();
+    if (imageUrl && !/^https?:\/\/\S+$/i.test(imageUrl)) {
+      setAddFormError("Image URL must start with http:// or https:// (or leave it empty)");
+      return;
+    }
     setAddFormError(null);
 
     setIsAddingItem(true);
