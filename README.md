@@ -10,7 +10,7 @@ Originally built by Group 15 for CST 438 (Software Engineering) at CSU Monterey 
 
 ## Running it locally
 
-You need Java 21 (JDK), Node.js 18 or newer, and MariaDB or MySQL installed.
+You need Java 21 (JDK), Node.js 22.23.2 (pinned in `frontend/.nvmrc`), and MariaDB or MySQL installed.
 
 ### 1. Create the database
 
@@ -50,7 +50,8 @@ See `backend/.env.example` for every setting.
 
 ```bash
 cd frontend
-npm install
+nvm use
+npm ci
 cp .env.example .env
 npx expo start
 ```
@@ -94,17 +95,50 @@ Only sign up, log in and `/hello` are public. Every other request needs the toke
 - Switched from Java 23 to Java 21 (the long-term support version).
 - Removed Heroku files, leftover Supabase code, and the old Google login that used the class OAuth app.
 
-## Google login
+## Production configuration
 
-The login and sign-up pages have a "Google" button (web only for now). The backend needs your own Google OAuth client to start:
+Set these variables on the **backend host** before starting the container:
 
-1. In [Google Cloud Console](https://console.cloud.google.com/), create a project, set up the OAuth consent screen, and create an OAuth client ID of type "Web application".
-2. Add `http://localhost:8080/login/oauth2/code/google` as an authorized redirect URI.
-3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables before starting the backend (in your terminal or IDE run configuration, never in a file). The backend won't start without them.
+| Variable | Value |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `FRONTEND_URL` | Your web app origin, e.g. `https://pantry.example.com`, without a trailing slash |
+| `DB_URL` | The hosted MariaDB/MySQL JDBC URL, e.g. `jdbc:mariadb://db.example.com:3306/pantrypal` |
+| `DB_USERNAME` and `DB_PASSWORD` | Credentials for the app's database user |
+| `JWT_SECRET` | A unique secret generated with `openssl rand -base64 48` |
 
-How it works: the button opens `/oauth2/authorization/google`. After you sign in, `Oauth2LoginSuccessHandler` finds or creates your account by email, creates the same login token as a normal login, and sends you to the app's `/oauthCallback` page, which saves it. New Google users get their email as their username and sign in with Google only.
+Store the database password and JWT secret in the backend host's secret settings.
+The production profile requires an HTTPS frontend origin and allows browser API
+requests from that origin. Local Expo development can still use localhost.
 
-To turn the button off, set `GOOGLE_LOGIN_ENABLED = false` in `frontend/constants/api.js`.
+Set these variables on the **frontend build host** before running
+`npx expo export --platform web`:
+
+| Variable | Value |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | Your public HTTPS backend URL, e.g. `https://api.example.com`, without a trailing slash |
+| `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED` | `false` |
+
+Expo embeds these values in the web bundle. Rebuild the frontend if its API
+URL changes. Use username and password for the public demo.
+
+Use `frontend` as the build root and Node 22.23.2 as the build runtime.
+Install and build with `npm ci && npx expo export --platform web`.
+Publish the generated `dist` directory. The checked-in npm lockfile pins the
+dependencies used by `npm ci`.
+
+## Google login for local development
+
+The backend starts with username and password sign-in by default. For local
+Google sign-in on web, create a Web application OAuth client in Google Cloud
+Console and register `http://localhost:8080/login/oauth2/code/google` as an
+authorized redirect URI. Set `SPRING_PROFILES_ACTIVE=google`,
+`GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the backend shell or IDE
+run configuration. Set `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED=true` in
+`frontend/.env` and restart Expo.
+
+The local OAuth callback currently passes the JWT in the redirect URL. Replace
+that handoff before enabling Google sign-in on a public deployment.
 
 ## Ideas for what's next
 

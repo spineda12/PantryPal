@@ -9,7 +9,7 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080
 
 // Google login goes through the backend's OAuth flow (web only for now).
 // The backend needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET set (see the README).
-export const GOOGLE_LOGIN_ENABLED = true;
+export const GOOGLE_LOGIN_ENABLED = process.env.EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED === "true";
 
 // Saves what /api/auth/login (or Google login) sends back.
 export const saveLogin = async ({ token, userId, username, name }) => {
