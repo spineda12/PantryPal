@@ -283,6 +283,13 @@ const Index = () => {
       setAddFormError("Please enter a name and pick a category");
       return;
     }
+    // The image link is optional, but if one is typed it must be a web address
+    // (otherwise, e.g. a quantity typed in the wrong box would break the picture)
+    const imageUrl = newItemData.item_url.trim();
+    if (imageUrl && !/^https?:\/\/\S+$/i.test(imageUrl)) {
+      setAddFormError("Picture link must start with http:// or https:// (or leave it empty)");
+      return;
+    }
     setAddFormError(null);
 
     setIsAddingItem(true);
@@ -474,44 +481,44 @@ const Index = () => {
               </TouchableOpacity>
             )}
           </View>
+        </View>
 
-          <View style={styles.mainContentContainer}>
-            <View style={styles.categoriesContainer}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.categoryButton,
-                    selectedCategory === category && styles.selectedCategory,
-                  ]}
-                  onPress={() => handleCategoryFilter(category)}
-                >
-                  <Text style={styles.categoryText}>{category}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {filteredItems.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={true}
-                contentContainerStyle={styles.scrollContainer}
+        <View style={styles.mainContentContainer}>
+          <View style={styles.categoriesContainer}>
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category}
+                style={[
+                  styles.categoryButton,
+                  selectedCategory === category && styles.selectedCategory,
+                ]}
+                onPress={() => handleCategoryFilter(category)}
               >
-                {renderGrid()}
-              </ScrollView>
-            ) : pantryItems.length === 0 ? (
-              <EmptyState
-                title="Your pantry is empty"
-                message="Tap + to add your first item."
-              />
-            ) : (
-              <EmptyState
-                icon="search-outline"
-                title="No items match"
-                message="Try a different search or category."
-              />
-            )}
+                <Text style={styles.categoryText}>{category}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
+
+          {filteredItems.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              {renderGrid()}
+            </ScrollView>
+          ) : pantryItems.length === 0 ? (
+            <EmptyState
+              title="Your pantry is empty"
+              message="Tap + to add your first item."
+            />
+          ) : (
+            <EmptyState
+              icon="search-outline"
+              title="No items match"
+              message="Try a different search or category."
+            />
+          )}
         </View>
 
         {/* Item Detail popup */}
@@ -597,9 +604,11 @@ const Index = () => {
           title="Add item"
           maxWidth={380}
         >
+          <Text style={styles.categoryPickerLabel}>Name</Text>
           <TextInput
             style={styles.modalInput}
-            placeholder="Item Name"
+            placeholder="e.g. apples, rice, paper towels"
+            placeholderTextColor="#9A8A8A"
             value={newItemData.item_name}
             onChangeText={(text) =>
               setNewItemData({ ...newItemData, item_name: text })
@@ -634,20 +643,14 @@ const Index = () => {
               );
             })}
           </View>
-          {addFormError && (
+          {addFormError ? (
             <Text style={styles.addFormErrorText}>{addFormError}</Text>
-          )}
+          ) : null}
+          <Text style={styles.categoryPickerLabel}>Quantity</Text>
           <TextInput
             style={styles.modalInput}
-            placeholder="Image URL (optional)"
-            value={newItemData.item_url}
-            onChangeText={(text) =>
-              setNewItemData({ ...newItemData, item_url: text })
-            }
-          />
-          <TextInput
-            style={styles.modalInput}
-            placeholder="Quantity (default 1)"
+            placeholder="1"
+            placeholderTextColor="#9A8A8A"
             keyboardType="number-pad"
             value={newItemData.item_quantity}
             onChangeText={(text) =>
@@ -655,6 +658,19 @@ const Index = () => {
                 ...newItemData,
                 item_quantity: text.replace(/[^0-9]/g, ""),
               })
+            }
+          />
+          <Text style={styles.categoryPickerLabel}>Picture link (optional)</Text>
+          <TextInput
+            style={styles.modalInput}
+            placeholder="Leave empty for an automatic picture"
+            placeholderTextColor="#9A8A8A"
+            keyboardType="url"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={newItemData.item_url}
+            onChangeText={(text) =>
+              setNewItemData({ ...newItemData, item_url: text })
             }
           />
           <TouchableOpacity

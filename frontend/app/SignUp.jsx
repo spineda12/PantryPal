@@ -17,7 +17,6 @@ const SignUp = () => {
     const [username, setUsername] = useState('');  
     const [password, setPassword] = useState('');
     const [showModal, setShowModal] = useState(false);
-    const [error, setError] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
@@ -128,7 +127,6 @@ const SignUp = () => {
                     onChangeText={setPassword}
                     secureTextEntry
                 />
-                {error && <Text style={styles.errorText}>{error}</Text>}
                 <View style={styles.inputLine} />
             </View>
             

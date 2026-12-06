@@ -22,8 +22,15 @@ public class JwtConfig {
     @Value("${app.jwt-secret}")
     private String secret;
 
+    @Value("${app.production:false}")
+    private boolean production;
+
     private SecretKey secretKey() {
-        if (secret.length() < 32) {
+        if (production && (secret.equals("dev-only-secret-change-me-dev-only-secret-change-me")
+                || secret.equals("change-me-to-a-long-random-string-at-least-32-chars"))) {
+            throw new IllegalStateException("JWT_SECRET must be unique in production");
+        }
+        if (secret.isBlank() || secret.length() < 32) {
             throw new IllegalStateException("app.jwt-secret (JWT_SECRET) must be at least 32 characters long");
         }
         return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
