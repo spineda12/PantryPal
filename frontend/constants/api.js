@@ -5,7 +5,7 @@ import { router } from "expo-router";
 // - Expo web / iOS simulator on the same computer: http://localhost:8080
 // - Android emulator: http://10.0.2.2:8080
 // - Real phone with Expo Go: http://YOUR-COMPUTER-IP:8080 (same Wi-Fi network)
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080";
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080").replace(/\/+$/, "");
 
 // Google login goes through the backend's OAuth flow (web only for now).
 // The backend needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET set (see the README).
