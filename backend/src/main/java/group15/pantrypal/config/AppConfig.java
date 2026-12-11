@@ -69,7 +69,8 @@ public class AppConfig implements WebMvcConfigurer {
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/auth/register", "/api/auth/login", "/hello", "/", "/error").permitAll();
                     if (googleEnabled) {
-                        auth.requestMatchers("/oauth2/authorization/google", "/login/oauth2/code/google").permitAll();
+                        auth.requestMatchers("/oauth2/authorization/google", "/login/oauth2/code/google",
+                                "/api/auth/google/exchange").permitAll();
                     }
                     auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                             .anyRequest().authenticated();

@@ -5,4 +5,4 @@
 
 [context.production.environment]
   EXPO_PUBLIC_API_URL = "https://tranquil-emotion-production-c8271088.up.railway.app"
-  EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED = "false"
+  EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED = "true"
