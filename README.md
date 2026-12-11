@@ -117,28 +117,41 @@ Set these variables on the **frontend build host** before running
 | Variable | Value |
 | --- | --- |
 | `EXPO_PUBLIC_API_URL` | Your public HTTPS backend URL, e.g. `https://api.example.com`, without a trailing slash |
-| `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED` | `false` |
+| `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED` | `true` to show the Google button (needs the backend's `google` profile, see below), otherwise `false` |
 
 Expo embeds these values in the web bundle. Rebuild the frontend if its API
-URL changes. Use username and password for the public demo.
+URL or the Google setting changes.
 
 Use `frontend` as the build root and Node 22.23.2 as the build runtime.
 Install and build with `npm ci && npx expo export --platform web`.
 Publish the generated `dist` directory. The checked-in npm lockfile pins the
 dependencies used by `npm ci`.
 
-## Google login for local development
+## Google login
 
-The backend starts with username and password sign-in by default. For local
-Google sign-in on web, create a Web application OAuth client in Google Cloud
-Console and register `http://localhost:8080/login/oauth2/code/google` as an
-authorized redirect URI. Set `SPRING_PROFILES_ACTIVE=google`,
-`GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the backend shell or IDE
-run configuration. Set `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED=true` in
-`frontend/.env` and restart Expo.
+The backend starts with username and password sign-in only. To add Google
+sign-in on web:
 
-The local OAuth callback currently passes the JWT in the redirect URL. Replace
-that handoff before enabling Google sign-in on a public deployment.
+1. In Google Cloud Console, create a Web application OAuth client and add the
+   authorized redirect URI `<backend URL>/login/oauth2/code/google`, e.g.
+   `http://localhost:8080/login/oauth2/code/google` locally or your public
+   HTTPS backend address in production.
+2. On the backend, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and add
+   the `google` profile: `SPRING_PROFILES_ACTIVE=google` locally, or
+   `prod,google` in production (keep `prod`).
+3. On the frontend, set `EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED=true` (in
+   `frontend/.env` locally, or `netlify.toml` for the live site) and rebuild.
+
+How it finishes: after Google says yes, the backend sends the browser to the
+app's `/oauthCallback` page with a one-time code that expires after a minute.
+The page trades the code for a login token with `POST /api/auth/google/exchange`,
+so the token never appears in an address (where browser history or logs could
+keep it). The codes are kept in the backend's memory, which works for one
+backend instance; move them to the database if you ever run several.
+
+In production, the backend trusts the host's `X-Forwarded-*` headers
+(`server.forward-headers-strategy=framework`) so the address it gives Google
+starts with `https://`, matching the one registered in Google Cloud Console.
 
 ## Ideas for what's next
 

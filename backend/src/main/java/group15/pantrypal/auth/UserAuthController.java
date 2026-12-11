@@ -20,10 +20,12 @@ public class UserAuthController {
 
     private final UserService userService;
     private final TokenService tokenService;
+    private final LoginCodeService loginCodes;
 
-    public UserAuthController(UserService userService, TokenService tokenService) {
+    public UserAuthController(UserService userService, TokenService tokenService, LoginCodeService loginCodes) {
         this.userService = userService;
         this.tokenService = tokenService;
+        this.loginCodes = loginCodes;
     }
 
     // Sign up
@@ -55,16 +57,30 @@ public class UserAuthController {
 
         if (userAuth.isPresent() && password != null
                 && userService.passwordMatch(password, userAuth.get().getPassword())) {
-            UserAuth found = userAuth.get();
-            return ResponseEntity.ok(Map.of(
-                    "token", tokenService.createToken(found),
-                    "userId", found.getUserId(),
-                    "username", found.getUsername(),
-                    "name", UserService.displayName(found)));
+            return ResponseEntity.ok(loginResponse(userAuth.get()));
         }
         // Same message whether the username or the password was wrong, so nobody
         // can use this to find out which usernames exist
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials.");
+    }
+
+    // Finish Google login: trade the one-time code from /oauthCallback for a login token.
+    // Request: { "code": "..." }. Response: the same as /login.
+    @PostMapping("/google/exchange")
+    public ResponseEntity<?> exchangeGoogleCode(@RequestBody Map<String, String> body) {
+        return loginCodes.redeem(body.get("code"))
+                .flatMap(userService::findById)
+                .<ResponseEntity<?>>map(found -> ResponseEntity.ok(loginResponse(found)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired code."));
+    }
+
+    // What /login and /google/exchange send back
+    private Map<String, Object> loginResponse(UserAuth found) {
+        return Map.of(
+                "token", tokenService.createToken(found),
+                "userId", found.getUserId(),
+                "username", found.getUsername(),
+                "name", UserService.displayName(found));
     }
 
     // Log out: tokens live on the device, so the app just deletes its copy.
