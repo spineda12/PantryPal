@@ -64,7 +64,7 @@ const Index = () => {
           </Text>
         </View>
         <View style={styles.buttonContainer}>
-          <Link href="/SignUp" asChild>
+          <Link href="/signup" asChild>
             <Pressable style={styles.button}>
               <Text style={styles.buttonText}>Get Started</Text>
             </Pressable>

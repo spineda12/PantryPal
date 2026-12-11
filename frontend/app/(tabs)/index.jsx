@@ -72,7 +72,7 @@ const Index = () => {
       try {
         const userId = await AsyncStorage.getItem("userId");
         if (!userId) {
-          router.push("/logIn");
+          router.push("/login");
           return;
         }
         // Show the person's name (saved at login). Logins from before names
@@ -96,7 +96,7 @@ const Index = () => {
         loadItems();
       } catch (error) {
         console.error("Error checking auth:", error);
-        router.push("/logIn");
+        router.push("/login");
       }
     };
 
@@ -170,7 +170,7 @@ const Index = () => {
     try {
       await clearLogin(); // forget the token, user id and username
       setIsUserModalVisible(false);
-      router.push("/logIn");
+      router.push("/login");
     } catch (error) {
       console.error("Error during logout:", error);
     }
@@ -296,7 +296,7 @@ const Index = () => {
     try {
       const userId = await AsyncStorage.getItem("userId");
       if (!userId) {
-        router.push("/logIn");
+        router.push("/login");
         return;
       }
 

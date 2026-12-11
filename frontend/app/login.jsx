@@ -30,7 +30,7 @@ const LogIn = () => {
     const isWeb = Platform.OS === 'web';
 
     const handleSignUp = () => {
-        router.push('/SignUp');
+        router.push('/signup');
     };
 
     if (!fontsLoaded) {

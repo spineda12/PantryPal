@@ -143,7 +143,7 @@ sign-in on web:
    `frontend/.env` locally, or `netlify.toml` for the live site) and rebuild.
 
 How it finishes: after Google says yes, the backend sends the browser to the
-app's `/oauthCallback` page with a one-time code that expires after a minute.
+app's `/oauthcallback` page with a one-time code that expires after a minute.
 The page trades the code for a login token with `POST /api/auth/google/exchange`,
 so the token never appears in an address (where browser history or logs could
 keep it). The codes are kept in the backend's memory, which works for one

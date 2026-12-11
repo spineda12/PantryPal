@@ -11,9 +11,9 @@ const Layout: React.FC = () => {
       }}
     >
       <Stack.Screen name="index" />
-      <Stack.Screen name="SignUp" />
-      <Stack.Screen name="logIn" />
-      <Stack.Screen name="oauthCallback" />
+      <Stack.Screen name="signup" />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="oauthcallback" />
     </Stack>
   );
 }

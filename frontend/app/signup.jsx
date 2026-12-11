@@ -54,7 +54,7 @@ const SignUp = () => {
                 setPassword('');
                 setTimeout(() => {
                     setShowModal(false);
-                    router.push('/logIn');
+                    router.push('/login');
                 }, 2000);
             } else {
                 // e.g. "User already exists."
@@ -69,7 +69,7 @@ const SignUp = () => {
     
     
     const handleLogin = async () => {
-        router.push('/logIn');
+        router.push('/login');
     }
     return (
         <View style={styles.mainContainer}>

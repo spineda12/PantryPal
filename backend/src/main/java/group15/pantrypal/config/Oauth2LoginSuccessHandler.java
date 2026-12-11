@@ -16,7 +16,7 @@ import java.io.IOException;
 
 // Runs right after Google says "this person signed in". The backend doesn't keep
 // sessions, so this is the only moment we still know who it is: we find or create
-// their account and send the browser back to the app's /oauthCallback page with a
+// their account and send the browser back to the app's /oauthcallback page with a
 // one-time code. The page trades the code for a login token (POST
 // /api/auth/google/exchange), so the token itself never appears in an address.
 @Component
@@ -44,7 +44,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         if (email == null) {
             // Without an email we can't match or create an account
-            response.sendRedirect(frontendUrl + "/logIn?error=google");
+            response.sendRedirect(frontendUrl + "/login?error=google");
             return;
         }
 
@@ -53,6 +53,6 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         // Back to the app with only a one-time code (letters, digits, - and _, so it's
         // safe in an address as-is)
-        response.sendRedirect(frontendUrl + "/oauthCallback?code=" + loginCodes.createCode(user.getUserId()));
+        response.sendRedirect(frontendUrl + "/oauthcallback?code=" + loginCodes.createCode(user.getUserId()));
     }
 }

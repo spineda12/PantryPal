@@ -44,7 +44,7 @@ export const authFetch = async (url, options = {}) => {
   });
   if (response.status === 401) {
     await clearLogin();
-    router.replace("/logIn");
+    router.replace("/login");
   }
   return response;
 };

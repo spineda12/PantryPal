@@ -30,7 +30,7 @@ export default function OAuthCallback() {
         router.replace("/(tabs)");
       } catch (error) {
         console.error("Google login failed:", error);
-        router.replace("/logIn?error=google");
+        router.replace("/login?error=google");
       }
     };
     finish();

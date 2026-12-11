@@ -85,7 +85,7 @@ public class AppConfig implements WebMvcConfigurer {
                     .successHandler(googleLoginSuccess)
                     .failureHandler((request, response, exception) -> {
                         log.warn("Google login failed: {}", exception.getMessage());
-                        response.sendRedirect(frontendUrl + "/logIn?error=google");
+                        response.sendRedirect(frontendUrl + "/login?error=google");
                     }));
         }
         return http.build();
