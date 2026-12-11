@@ -106,11 +106,11 @@ class GoogleLoginTests extends ApiTestSupport {
         attributes.put("name", "No Email");
         MockHttpServletResponse response = callSuccessHandler(attributes);
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("http://localhost:8081/logIn?error=google");
+        assertThat(response.getRedirectedUrl()).isEqualTo("http://localhost:8081/login?error=google");
     }
 
     // Pretends Google signed this person in and the app finished the login like
-    // oauthCallback.jsx does; returns what the exchange sent back
+    // oauthcallback.jsx does; returns what the exchange sent back
     private Map<String, String> googleSignsIn(String email, String name) throws Exception {
         String code = codeFromRedirect(googleSaysYes(email, name));
         JsonNode body = json.readTree(exchange(code)
@@ -131,7 +131,7 @@ class GoogleLoginTests extends ApiTestSupport {
     }
 
     private String codeFromRedirect(String redirect) {
-        assertThat(redirect).startsWith("http://localhost:8081/oauthCallback?code=");
+        assertThat(redirect).startsWith("http://localhost:8081/oauthcallback?code=");
         return UriComponentsBuilder.fromUriString(redirect).build().getQueryParams().getFirst("code");
     }
 

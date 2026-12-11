@@ -64,7 +64,7 @@ public class UserAuthController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials.");
     }
 
-    // Finish Google login: trade the one-time code from /oauthCallback for a login token.
+    // Finish Google login: trade the one-time code from /oauthcallback for a login token.
     // Request: { "code": "..." }. Response: the same as /login.
     @PostMapping("/google/exchange")
     public ResponseEntity<?> exchangeGoogleCode(@RequestBody Map<String, String> body) {
