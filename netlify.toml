@@ -1,0 +1,8 @@
+[build]
+  base = "frontend"
+  command = "npm ci && npx expo export --platform web"
+  publish = "dist"
+
+[context.production.environment]
+  EXPO_PUBLIC_API_URL = "https://tranquil-emotion-production-c8271088.up.railway.app"
+  EXPO_PUBLIC_GOOGLE_LOGIN_ENABLED = "false"
